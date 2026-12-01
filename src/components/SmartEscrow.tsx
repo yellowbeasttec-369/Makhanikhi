@@ -94,7 +94,7 @@ export const SmartEscrow: React.FC = () => {
       setEscrowState('funds_locked');
       setTxHash('DEMO ONLY - NO ON-CHAIN TRANSACTION');
       setIsProcessingTx(false);
-      toast.success('Funds locked into Solana Anchor Escrow PDA Vault!');
+      toast.warning('Demo only: no funds were deposited or locked.');
     }, 1000);
   };
 
@@ -107,7 +107,7 @@ export const SmartEscrow: React.FC = () => {
     setTimeout(() => {
       setEscrowState('released');
       setIsProcessingTx(false);
-      toast.success(`Escrow Released! R ${financials.netMechanicPayout.toLocaleString()} paid to mechanic, R ${financials.totalPlatformRevenue.toLocaleString()} to Makhanikhi Platform Treasury.`);
+      toast.warning('Demo only: no funds were paid to the mechanic or Makhanikhi.');
     }, 1200);
   };
 
@@ -116,7 +116,7 @@ export const SmartEscrow: React.FC = () => {
     setTimeout(() => {
       setEscrowState('refunded');
       setIsProcessingTx(false);
-      toast.warning(`Escrow refunded to client! Connection fee retained for roadside dispatch expenses.`);
+      toast.warning('Demo only: no refund was sent and no fee was collected.');
     }, 1000);
   };
 
@@ -138,7 +138,7 @@ export const SmartEscrow: React.FC = () => {
               Smart Escrow & Compliance Oracle
             </h1>
             <p className="text-text-dim text-xs sm:text-sm max-w-2xl mt-1">
-              Automated smart escrow settled in <strong className="text-technic-yellow">ZARU Digital Rands (1 ZARU = R 1.00)</strong>, 
+              Illustrative escrow interface only — <strong className="text-technic-yellow">no real ZARU settlement or smart-contract execution is connected</strong>, 
               governed by national motor industry fair trade standards, technical roadworthy safety rules, and the strict <strong className="text-technic-yellow">90%+ compliance threshold</strong>.
             </p>
           </div>
