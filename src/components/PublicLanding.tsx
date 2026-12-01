@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Facebook, FileText, Gauge, Mail, ShieldCheck, Wrench, CarFront, Building2, Users, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Facebook, Gauge, ShieldCheck, Wrench, CarFront, Building2, Users, ClipboardCheck } from 'lucide-react';
 
 const FACEBOOK_URL = 'https://www.facebook.com/makhanikhiapp';
 const GOOGLE_BUSINESS_URL = 'https://www.google.com/search?q=Makhanikhi+-+Specialist+Mobile+Mechanic';
-const CONTACT_EMAIL = 'makhanikhiwadikoloi@gmail.com';
 
 const audiences = [
   { title: 'Vehicle owners', description: 'Find the right kind of automotive help, understand proposed work and build a clearer record of maintenance.', icon: CarFront },
@@ -36,7 +35,7 @@ export const PublicLanding: React.FC = () => {
     event.preventDefault();
     setError('');
     if (!endpoint) {
-      setError('The interest form is being connected. Please email us directly for now, or try again soon.');
+      setError('The interest form is temporarily unavailable. Please try again later.');
       return;
     }
     const form = event.currentTarget;
@@ -52,13 +51,13 @@ export const PublicLanding: React.FC = () => {
         body: data,
         headers: { Accept: 'application/json' },
       });
-      if (!response.ok) throw new Error('Submission was not accepted. Please try again or email us.');
+      if (!response.ok) throw new Error('Submission was not accepted. Please try again in a moment.');
       setSubmitted(true);
       form.reset();
       setInterests([]);
       setParticipantType('Vehicle owner');
     } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : 'We could not submit your interest. Please email us directly.');
+      setError(submissionError instanceof Error ? submissionError.message : 'We could not submit your interest. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -140,7 +139,7 @@ export const PublicLanding: React.FC = () => {
           <div>
             <p className="text-xs font-black uppercase tracking-[.2em] text-technic-yellow">Help shape the pilot</p>
             <h2 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">What would you like Makhanikhi to do for you?</h2>
-            <p className="mt-4 leading-7 text-white/65">This short form helps us understand who wants to participate and which problems matter most. Submitting it is not a booking or a commitment to pay.</p>
+            <p className="mt-4 leading-7 text-white/65">This short form helps us understand who wants to participate and which problems matter most. We will review expressions of interest and contact people when a suitable pilot opportunity is available. Submitting it is not a booking or a commitment to pay.</p>
             <div className="mt-7 space-y-3 text-sm text-white/70">
               <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-technic-yellow" /> No account required</p>
               <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-technic-yellow" /> Choose the needs that matter to you</p>
@@ -149,7 +148,6 @@ export const PublicLanding: React.FC = () => {
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={FACEBOOK_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:border-technic-yellow/50"><Facebook className="h-4 w-4 text-[#1877F2]" /> Follow on Facebook</a>
               <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:border-technic-yellow/50"><Building2 className="h-4 w-4 text-technic-yellow" /> Google Business Profile</a>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:border-technic-yellow/50"><Mail className="h-4 w-4 text-technic-yellow" /> Email us</a>
             </div>
           </div>
 
@@ -184,9 +182,9 @@ export const PublicLanding: React.FC = () => {
                   </div>
                 </fieldset>
                 <label className="block text-sm font-semibold text-white/85">Anything else you want us to know? <span className="font-normal text-white/45">(optional)</span><textarea name="message" rows={3} maxLength={1500} className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white outline-none focus:border-technic-yellow" placeholder="Tell us about the service, feature or problem that matters to you." /></label>
-                <label className="flex items-start gap-3 text-sm leading-6 text-white/65"><input required type="checkbox" name="contactConsent" value="yes" className="mt-1 accent-yellow-400" /><span>I agree that Makhanikhi may use these details to respond to my enquiry and contact me about relevant pilot opportunities. I can ask to stop being contacted.</span></label>
+                <label className="flex items-start gap-3 text-sm leading-6 text-white/65"><input required type="checkbox" name="contactConsent" value="yes" className="mt-1 accent-yellow-400" /><span>I agree that Makhanikhi may use these details to review my interest and contact me about relevant pilot opportunities. I can ask to stop being contacted.</span></label>
                 {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
-                {!endpoint && <p className="rounded-xl border border-technic-yellow/20 bg-technic-yellow/5 p-3 text-sm text-white/65">Online submissions are being configured. For now, email <a className="font-bold text-technic-yellow underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to express interest.</p>}
+                {!endpoint && <p className="rounded-xl border border-technic-yellow/20 bg-technic-yellow/5 p-3 text-sm text-white/65">The interest form is temporarily unavailable. Please try again later.</p>}
                 <button disabled={submitting || !endpoint} type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-technic-yellow px-6 py-3 font-black text-industrial-charcoal transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? 'Submitting...' : 'Submit expression of interest'} <ArrowRight className="h-5 w-5" /></button>
                 <p className="text-xs leading-5 text-white/40">Please do not submit identity documents, payment details, wallet keys or confidential vehicle records through this form.</p>
               </form>
@@ -205,7 +203,7 @@ export const PublicLanding: React.FC = () => {
       <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-white/45">
         <p>Makhanikhi · Specialist mobile mechanics</p>
         <p className="mt-2">In development. Features, availability, verification and payment arrangements may change as the product is tested.</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-5"><a className="hover:text-technic-yellow" href={FACEBOOK_URL} target="_blank" rel="noreferrer">Facebook</a><a className="hover:text-technic-yellow" href={GOOGLE_BUSINESS_URL} target="_blank" rel="noreferrer">Google Business Profile</a><a className="hover:text-technic-yellow" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><Link className="hover:text-technic-yellow" to="/login">Existing user sign-in</Link></div>
+        <div className="mt-4 flex flex-wrap justify-center gap-5"><a className="hover:text-technic-yellow" href={FACEBOOK_URL} target="_blank" rel="noreferrer">Facebook</a><a className="hover:text-technic-yellow" href={GOOGLE_BUSINESS_URL} target="_blank" rel="noreferrer">Google Business Profile</a><Link className="hover:text-technic-yellow" to="/login">Existing user sign-in</Link></div>
       </footer>
     </main>
   );
