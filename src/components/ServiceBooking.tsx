@@ -83,7 +83,7 @@ export const ServiceBooking: React.FC = () => {
 
   const handleSubmit = async () => {
     if (!signature.trim()) {
-      toast.error("Please provide your digital signature to authorize works.");
+      toast.error("Please type your name to acknowledge this initial request.");
       return;
     }
     setLoading(true);
@@ -93,7 +93,6 @@ export const ServiceBooking: React.FC = () => {
         appointmentDate: formData.appointmentDate && formData.appointmentTime ? `${formData.appointmentDate}T${formData.appointmentTime}` : null,
         ownerId: profile?.uid,
         status: 'dispatching',
-        paymentStatus: 'unpaid',
         callOutFee: null,
         travelArrangementStatus: 'awaiting_mutual_agreement',
         diagnosticAuthorisationStatus: 'not_authorised',
@@ -335,12 +334,12 @@ export const ServiceBooking: React.FC = () => {
                 <div className="bento-danger-warning">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <p className="text-[10px]">
-                    By proceeding, you agree to the call-out fee and diagnostic quote. This agreement is digitally signed and binding according to the Electronic Communications and Transactions Act.
+                    This is an initial request summary, not authorisation to begin chargeable diagnostics or repairs. Any travel fee, diagnostic scope, price and repair work must be separately agreed by both parties.
                   </p>
                 </div>
 
                 <div className="space-y-2 mt-4">
-                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Authorizing Signature (Full Name)</Label>
+                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Your Name (Acknowledgement of Request)</Label>
                   <Input 
                     placeholder="Type your full name as digital signature" 
                     className="bg-white/5 border-white/10 rounded-xl font-display italic text-lg"
@@ -353,7 +352,7 @@ export const ServiceBooking: React.FC = () => {
                 <div className="flex gap-4 mt-8">
                   <Button variant="outline" onClick={() => setStep(2)} className="flex-1 border-white/10 rounded-xl">BACK</Button>
                   <Button onClick={handleSubmit} disabled={loading} className="bento-btn flex-1">
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'CONFIRM & BOOK'}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'SUBMIT INITIAL REQUEST'}
                   </Button>
                 </div>
               </div>
