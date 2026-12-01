@@ -74,8 +74,8 @@ export const SmartEscrow: React.FC = () => {
     toolboxParsedTimestamp: new Date().toLocaleTimeString()
   });
 
-  const [txHash, setTxHash] = useState<string>('5KnpwW2m9X8e1JzXq6aRt4uY3pL7hVd9CfbM2vQ1eZbT');
-  const [storageBucketUri] = useState<string>('gs://makhanikhi-vault/agreements/AGR-2026-8819-signed.pdf');
+  const [txHash, setTxHash] = useState<string>('DEMO ONLY - NO ON-CHAIN TRANSACTION');
+  const [storageBucketUri] = useState<string>('DEMO ONLY - NO REAL AGREEMENT STORAGE');
   const [viewAs, setViewAs] = useState<'mechanic' | 'client'>('mechanic');
   const [isProcessingTx, setIsProcessingTx] = useState<boolean>(false);
 
@@ -92,7 +92,7 @@ export const SmartEscrow: React.FC = () => {
     setIsProcessingTx(true);
     setTimeout(() => {
       setEscrowState('funds_locked');
-      setTxHash('4LmXvP8kR9' + Math.random().toString(36).substring(2, 10));
+      setTxHash('DEMO ONLY - NO ON-CHAIN TRANSACTION');
       setIsProcessingTx(false);
       toast.success('Funds locked into Solana Anchor Escrow PDA Vault!');
     }, 1000);
@@ -131,7 +131,7 @@ export const SmartEscrow: React.FC = () => {
                 Rust / Solana Anchor Protocol
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold">
-                Mainnet / Localnet Compatible
+                DEMO ONLY - NO FUNDS MOVED
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-digital-white uppercase">
