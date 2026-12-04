@@ -74,8 +74,8 @@ export const SmartEscrow: React.FC = () => {
     toolboxParsedTimestamp: new Date().toLocaleTimeString()
   });
 
-  const [txHash, setTxHash] = useState<string>('5KnpwW2m9X8e1JzXq6aRt4uY3pL7hVd9CfbM2vQ1eZbT');
-  const [storageBucketUri] = useState<string>('gs://makhanikhi-vault/agreements/AGR-2026-8819-signed.pdf');
+  const [txHash, setTxHash] = useState<string>('DEMO ONLY - NO ON-CHAIN TRANSACTION');
+  const [storageBucketUri] = useState<string>('DEMO ONLY - NO REAL AGREEMENT STORAGE');
   const [viewAs, setViewAs] = useState<'mechanic' | 'client'>('mechanic');
   const [isProcessingTx, setIsProcessingTx] = useState<boolean>(false);
 
@@ -92,9 +92,9 @@ export const SmartEscrow: React.FC = () => {
     setIsProcessingTx(true);
     setTimeout(() => {
       setEscrowState('funds_locked');
-      setTxHash('4LmXvP8kR9' + Math.random().toString(36).substring(2, 10));
+      setTxHash('DEMO ONLY - NO ON-CHAIN TRANSACTION');
       setIsProcessingTx(false);
-      toast.success('Funds locked into Solana Anchor Escrow PDA Vault!');
+      toast.warning('Demo only: no funds were deposited or locked.');
     }, 1000);
   };
 
@@ -107,7 +107,7 @@ export const SmartEscrow: React.FC = () => {
     setTimeout(() => {
       setEscrowState('released');
       setIsProcessingTx(false);
-      toast.success(`Escrow Released! R ${financials.netMechanicPayout.toLocaleString()} paid to mechanic, R ${financials.totalPlatformRevenue.toLocaleString()} to Makhanikhi Platform Treasury.`);
+      toast.warning('Demo only: no funds were paid to the mechanic or Makhanikhi.');
     }, 1200);
   };
 
@@ -116,7 +116,7 @@ export const SmartEscrow: React.FC = () => {
     setTimeout(() => {
       setEscrowState('refunded');
       setIsProcessingTx(false);
-      toast.warning(`Escrow refunded to client! Connection fee retained for roadside dispatch expenses.`);
+      toast.warning('Demo only: no refund was sent and no fee was collected.');
     }, 1000);
   };
 
@@ -131,14 +131,14 @@ export const SmartEscrow: React.FC = () => {
                 Rust / Solana Anchor Protocol
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold">
-                Mainnet / Localnet Compatible
+                DEMO ONLY - NO FUNDS MOVED
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-digital-white uppercase">
               Smart Escrow & Compliance Oracle
             </h1>
             <p className="text-text-dim text-xs sm:text-sm max-w-2xl mt-1">
-              Automated smart escrow settled in <strong className="text-technic-yellow">ZARU Digital Rands (1 ZARU = R 1.00)</strong>, 
+              Illustrative escrow interface only — <strong className="text-technic-yellow">no real ZARU settlement or smart-contract execution is connected</strong>, 
               governed by national motor industry fair trade standards, technical roadworthy safety rules, and the strict <strong className="text-technic-yellow">90%+ compliance threshold</strong>.
             </p>
           </div>

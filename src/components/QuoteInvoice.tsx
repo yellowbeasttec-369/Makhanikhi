@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Separator } from './ui/separator';
 import { Badge } from './ui/badge';
@@ -22,6 +22,7 @@ interface QuoteInvoiceProps {
 }
 
 export const QuoteInvoice: React.FC<QuoteInvoiceProps> = ({ data, isInvoice = false }) => {
+  const documentId = useId().replace(/:/g, '').slice(-8).toUpperCase();
   const total = data.paymentTerms.callOutFee + 
                 data.paymentTerms.diagnosticFee + 
                 data.paymentTerms.laborEstimate + 
@@ -35,7 +36,7 @@ export const QuoteInvoice: React.FC<QuoteInvoiceProps> = ({ data, isInvoice = fa
             {isInvoice ? 'Tax Invoice' : 'Service Quote'}
           </h3>
           <p className="text-[10px] text-text-dim uppercase tracking-widest font-bold">
-            Ref: MKH-{Math.floor(Math.random() * 10000)}
+            Ref: MKH-{documentId}
           </p>
         </div>
         <Badge variant="outline" className="border-technic-yellow text-technic-yellow">
@@ -76,7 +77,7 @@ export const QuoteInvoice: React.FC<QuoteInvoiceProps> = ({ data, isInvoice = fa
             <h4 className="text-xs font-bold uppercase tracking-wider text-success-green">Professional Transparency</h4>
           </div>
           <p className="text-[10px] text-text-dim leading-relaxed uppercase tracking-widest font-bold">
-            Note: All parts costs are validated via real-time digital receipt capture. If a physical till slip is non-itemized, our registry cross-verifies the cost for total peace of mind.
+            Keep itemised parts receipts with the job record where available. Makhanikhi does not independently verify supplier prices unless this is explicitly arranged and evidenced.
           </p>
         </section>
 
@@ -89,7 +90,7 @@ export const QuoteInvoice: React.FC<QuoteInvoiceProps> = ({ data, isInvoice = fa
             <div className="flex justify-between text-sm">
               <span className="text-text-dim">Call-out Fee</span>
               {data.paymentTerms.callOutFee === 0 ? (
-                <span className="text-emerald-400 font-bold">R 0.00 (First Trip On The House - Show Face)</span>
+                <span className="text-emerald-400 font-bold">R 0.00 (as agreed)</span>
               ) : (
                 <span>R {data.paymentTerms.callOutFee.toFixed(2)}</span>
               )}

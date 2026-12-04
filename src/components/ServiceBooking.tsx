@@ -10,12 +10,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { toast } from 'sonner';
-import { Wrench, Car, MapPin, ClipboardList, CheckCircle2, Loader2, Search, Calendar, Clock as ClockIcon, ShieldCheck, Camera as CameraIcon } from 'lucide-react';
+import { MapPin, CheckCircle2, Loader2, Search, Calendar, Clock as ClockIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { generateSmartContract } from '../services/gemini';
 import { QuoteInvoice } from './QuoteInvoice';
 import { ScrollArea } from './ui/scroll-area';
-import { CameraCapture } from './CameraCapture';
 
 const POPULAR_VEHICLES = [
   { make: 'Toyota', models: ['Hilux', 'Corolla', 'Fortuner', 'Starlet'] },
@@ -31,7 +30,6 @@ export const ServiceBooking: React.FC = () => {
   const { profile } = useAuth();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [showCamera, setShowCamera] = useState(false);
   const [formData, setFormData] = useState({
     vehicleMake: '',
     vehicleModel: '',
@@ -41,9 +39,9 @@ export const ServiceBooking: React.FC = () => {
     location: '',
     appointmentDate: '',
     appointmentTime: '',
-    isOwnershipVerified: false,
-    ownershipDocUrl: '',
-    vehicleVin: '',
+    visitLocationType: 'vehicle_location',
+    travelArrangement: 'agree_after_match',
+    travelContribution: '',
   });
   const [smartContract, setSmartContract] = useState<any>(null);
   const [signature, setSignature] = useState('');
@@ -63,8 +61,8 @@ export const ServiceBooking: React.FC = () => {
 
   const handleNext = async () => {
     if (step === 2) {
-      if (!formData.vehicleMake || !formData.vehicleModel || !formData.appointmentDate || !formData.appointmentTime) {
-        toast.error("Please complete all vehicle and appointment details.");
+      if (!formData.vehicleMake || !formData.vehicleModel || !formData.description.trim() || !formData.location.trim()) {
+        toast.error("Please complete the vehicle, fault description and service location.");
         return;
       }
       setLoading(true);
@@ -72,9 +70,7 @@ export const ServiceBooking: React.FC = () => {
         const contract = await generateSmartContract(formData);
         setSmartContract(contract);
         setStep(3);
-        toast.info("STAY SECURE: Keep all scheduling and agreement development within the app for legal protection.", {
-          duration: 6000,
-        });
+        toast.info("This is an initial request. Both parties must agree on travel, timing, diagnostics and price before work begins.", { duration: 6000 });
       } catch (error) {
         toast.error("Failed to generate service agreement.");
       } finally {
@@ -87,21 +83,20 @@ export const ServiceBooking: React.FC = () => {
 
   const handleSubmit = async () => {
     if (!signature.trim()) {
-      toast.error("Please provide your digital signature to authorize works.");
+      toast.error("Please type your name to acknowledge this initial request.");
       return;
     }
     setLoading(true);
     try {
       await addDoc(collection(db, 'serviceRequests'), {
         ...formData,
-        appointmentDate: `${formData.appointmentDate}T${formData.appointmentTime}`,
+        appointmentDate: formData.appointmentDate && formData.appointmentTime ? `${formData.appointmentDate}T${formData.appointmentTime}` : null,
         ownerId: profile?.uid,
         status: 'dispatching',
-        paymentStatus: 'unpaid',
-        callOutFee: 0,
-        isFirstTripOnHouse: true,
-        callOutFeeWaived: true,
-        callOutFeeNotes: 'First trip is on the house (R0.00) to show face and build client trust.',
+        callOutFee: null,
+        travelArrangementStatus: 'awaiting_mutual_agreement',
+        diagnosticAuthorisationStatus: 'not_authorised',
+        paymentStatus: 'not_applicable_until_quote_approved',
         createdAt: serverTimestamp(),
         smartContract,
         signatures: {
@@ -113,7 +108,7 @@ export const ServiceBooking: React.FC = () => {
         },
         contractSignedByOwner: true,
       });
-      toast.success("Dispatching specialists! We'll notify the nearest Ford / brand experts.");
+      toast.success("Request recorded. Makhanikhi will help coordinate a suitable mechanic; no visit or work is confirmed until both parties agree.");
       setStep(4);
     } catch (error) {
       toast.error("Failed to submit request.");
@@ -188,28 +183,6 @@ export const ServiceBooking: React.FC = () => {
                   )}
                 </div>
 
-                <div className="p-4 rounded-xl bg-technic-yellow/5 border border-technic-yellow/20">
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-technic-yellow" />
-                      <span className="text-xs font-bold uppercase tracking-widest text-technic-yellow">Ownership Verification</span>
-                    </div>
-                    {formData.ownershipDocUrl && (
-                      <Badge className="bg-success-green text-industrial-charcoal text-[8px] h-4">CAPTURED</Badge>
-                    )}
-                  </div>
-                  <p className="text-[10px] text-digital-white/60 mb-4 leading-relaxed uppercase tracking-tight">
-                    To ensure worker safety and prevent unauthorized service, please verify vehicle ownership by scanning your logbook or registration document.
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setShowCamera(true)}
-                    className="w-full border-technic-yellow/30 text-technic-yellow hover:bg-technic-yellow/10 font-bold text-[10px] h-10 uppercase tracking-widest"
-                  >
-                    <CameraIcon className="w-4 h-4 mr-2" /> {formData.ownershipDocUrl ? 'RE-SCAN LOGBOOK' : 'SCAN LOGBOOK'}
-                  </Button>
-                </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Make</Label>
@@ -239,17 +212,6 @@ export const ServiceBooking: React.FC = () => {
                     value={formData.vehicleYear}
                     onChange={(e) => setFormData({...formData, vehicleYear: e.target.value})}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">VIN Number (17 Characters)</Label>
-                  <Input 
-                    placeholder="Enter VIN for parts sourcing..." 
-                    className="bg-white/5 border-white/10 rounded-xl font-mono"
-                    value={formData.vehicleVin}
-                    onChange={(e) => setFormData({...formData, vehicleVin: e.target.value.toUpperCase()})}
-                    maxLength={17}
-                  />
-                  <p className="text-[9px] text-technic-yellow/60 italic">Essential for sourcing specialized parts correctly.</p>
                 </div>
                 <Button onClick={handleNext} className="bento-btn mt-6">NEXT: SERVICE TYPE</Button>
               </div>
@@ -297,18 +259,34 @@ export const ServiceBooking: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                  <div className="text-xs">
-                    <strong className="text-emerald-400 font-bold uppercase block mb-0.5">
-                      First Trip On The House (R0.00 Call-out Fee)
-                    </strong>
-                    <p className="text-text-dim text-[11px] leading-relaxed">
-                      Specialist & apprentice show face in person at your driveway for free before any payment changes hands. Eliminates scam risk and ensures 100% mutual trust.
-                    </p>
-                  </div>
+                <div className="space-y-2">
+                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Where is the vehicle / where would you like to meet?</Label>
+                  <Select value={formData.visitLocationType} onValueChange={(v) => setFormData({...formData, visitLocationType: v})}>
+                    <SelectTrigger className="bg-white/5 border-white/10 rounded-xl">
+                      <SelectValue placeholder="Choose a location type" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-industrial-charcoal border-white/10 text-white">
+                      <SelectItem value="vehicle_location">Where the vehicle is parked (home/work)</SelectItem>
+                      <SelectItem value="meeting_point">Mutually agreed meeting point</SelectItem>
+                      <SelectItem value="workshop">Mechanic's workshop</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-
+                <div className="space-y-2">
+                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Travel arrangement preference</Label>
+                  <Select value={formData.travelArrangement} onValueChange={(v) => setFormData({...formData, travelArrangement: v})}>
+                    <SelectTrigger className="bg-white/5 border-white/10 rounded-xl">
+                      <SelectValue placeholder="Choose a preference" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-industrial-charcoal border-white/10 text-white">
+                      <SelectItem value="agree_after_match">Agree together after matching (recommended)</SelectItem>
+                      <SelectItem value="courtesy_visit">Ask whether a courtesy introduction is possible</SelectItem>
+                      <SelectItem value="customer_transport">I can arrange or provide transport</SelectItem>
+                      <SelectItem value="paid_callout">I am open to a disclosed call-out fee</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-[10px] text-text-dim leading-relaxed">A courtesy visit is optional and depends on distance and the mechanic's agreement. It does not include free diagnostics. No travel fee or paid work is agreed until both parties confirm the terms.</p>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Preferred Date</Label>
@@ -356,12 +334,12 @@ export const ServiceBooking: React.FC = () => {
                 <div className="bento-danger-warning">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <p className="text-[10px]">
-                    By proceeding, you agree to the call-out fee and diagnostic quote. This agreement is digitally signed and binding according to the Electronic Communications and Transactions Act.
+                    This is an initial request summary, not authorisation to begin chargeable diagnostics or repairs. Any travel fee, diagnostic scope, price and repair work must be separately agreed by both parties.
                   </p>
                 </div>
 
                 <div className="space-y-2 mt-4">
-                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Authorizing Signature (Full Name)</Label>
+                  <Label className="text-text-dim text-[10px] uppercase tracking-widest font-bold">Your Name (Acknowledgement of Request)</Label>
                   <Input 
                     placeholder="Type your full name as digital signature" 
                     className="bg-white/5 border-white/10 rounded-xl font-display italic text-lg"
@@ -374,7 +352,7 @@ export const ServiceBooking: React.FC = () => {
                 <div className="flex gap-4 mt-8">
                   <Button variant="outline" onClick={() => setStep(2)} className="flex-1 border-white/10 rounded-xl">BACK</Button>
                   <Button onClick={handleSubmit} disabled={loading} className="bento-btn flex-1">
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'CONFIRM & BOOK'}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'SUBMIT INITIAL REQUEST'}
                   </Button>
                 </div>
               </div>
@@ -390,8 +368,7 @@ export const ServiceBooking: React.FC = () => {
                 <div>
                   <h2 className="text-3xl font-display font-black uppercase">Booking Confirmed</h2>
                   <p className="text-text-dim text-sm mt-2">
-                    A specialist and apprentice have been notified. 
-                    You can track the status in your dashboard.
+                    Your request has been recorded for manual matching. Travel, appointment, diagnostic scope and any fee must be agreed before the visit.
                   </p>
                 </div>
                 <Button onClick={() => window.location.href = '/dashboard'} className="bento-btn">
@@ -403,13 +380,6 @@ export const ServiceBooking: React.FC = () => {
         </motion.div>
       </AnimatePresence>
 
-      {showCamera && (
-        <CameraCapture 
-          title="Scan Registration Document"
-          onCapture={(img) => setFormData({ ...formData, ownershipDocUrl: img, isOwnershipVerified: false })}
-          onClose={() => setShowCamera(false)}
-        />
-      )}
     </div>
   );
 };
